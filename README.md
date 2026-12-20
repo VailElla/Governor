@@ -172,6 +172,6 @@ RELEASING.md            手动安装包与可选公证流程
 - 发布标签：`v0.2.3`
 - 版本名称：**Settings hover help fix**
 
-## 开源许可
+## 许可
 
-本项目按 [MIT License](LICENSE) 开源。
+本项目按 [MITNC-1.0 License](LICENSE) 发布。
