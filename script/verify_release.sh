@@ -61,6 +61,10 @@ if [[ ! -d "$APP_BUNDLE" ]]; then
   echo "Archive must contain Governor.app at its top level." >&2
   exit 1
 fi
+if [[ ! -f "$APP_BUNDLE/Contents/Resources/LICENSE" ]]; then
+  echo "Release archive is missing the MITNC-1.0 license file." >&2
+  exit 1
+fi
 if [[ "$(/usr/bin/plutil -extract GovernorPersistentHelperRegistrationSupported raw \
   "$APP_BUNDLE/Contents/Info.plist")" != "true" ]]; then
   echo "Release archive does not declare persistent Helper registration support." >&2

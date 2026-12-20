@@ -74,6 +74,9 @@ assert_contains "$BUILD_SCRIPT" 'BUNDLE_ID="com.ella.MacPower"'
 assert_contains "$BUILD_SCRIPT" 'HELPER_EXECUTABLE_NAME="GovernorPowerHelper"'
 assert_contains "$BUILD_SCRIPT" 'HELPER_SIGNING_IDENTIFIER="com.ella.Governor.PowerHelper"'
 assert_contains "$BUILD_SCRIPT" 'APP_LAUNCH_DAEMONS="$APP_CONTENTS/Library/LaunchDaemons"'
+assert_contains "$BUILD_SCRIPT" 'APP_RESOURCES/LICENSE'
+assert_contains "$ROOT_DIR/script/verify_release.sh" "Contents/Resources/LICENSE"
+assert_contains "$TEST_PACKAGE_SCRIPT" "Contents/Resources/LICENSE"
 assert_contains "$BUILD_SCRIPT" 'GovernorHelperCodeRequirement'
 assert_contains "$BUILD_SCRIPT" 'GovernorPersistentHelperRegistrationSupported'
 assert_contains "$BUILD_SCRIPT" 'GovernorSessionAuthorizationSupported'

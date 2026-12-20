@@ -128,6 +128,10 @@ if [[ ! -d "$EXTRACTED_APP" ]]; then
   echo "Archive must contain Governor.app at its top level." >&2
   exit 1
 fi
+if [[ ! -f "$EXTRACTED_APP/Contents/Resources/LICENSE" ]]; then
+  echo "UNNOTARIZED archive is missing the MITNC-1.0 license file." >&2
+  exit 1
+fi
 if [[ "$(/usr/bin/plutil -extract GovernorPersistentHelperRegistrationSupported raw \
   "$EXTRACTED_APP/Contents/Info.plist")" != "false" ]]; then
   echo "Extracted UNNOTARIZED app must disable persistent Helper registration." >&2
