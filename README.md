@@ -1,74 +1,78 @@
 <p align="center">
-  <img src="Resources/GovernorIcon-RBY-Ring.png" width="128" height="128" alt="Governor 图标">
+  <strong>English</strong> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="./README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="./README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+<img src="Resources/GovernorIcon-RBY-Ring.png" width="128" height="128" alt="Governor icon">
 </p>
 
 <h1 align="center">Governor</h1>
 
 <p align="center">
-  根据用户空闲时间与最近 15 秒平均 CPU 使用率，自动切换 macOS 电源模式的菜单栏工具。
+A menu bar tool that automatically switches macOS power modes based on user idle time and the average CPU usage over the last 15 seconds.
 </p>
 
 <p align="center"><strong>v0.2.3 · settings hover help fix · build 7</strong></p>
 
 > [!IMPORTANT]
-> 由 `script/package_test_release.sh` 生成的 v0.2.3 资产明确标记为 `UNNOTARIZED`，可在逐个核验来源与 SHA-256 后手动安装。它们使用 ad-hoc 签名、未经 Apple 公证，不是 Developer ID 签名或受信任发行包，macOS 首次直接打开时会被 Gatekeeper 阻止。Apple 要求含 `SMAppService` LaunchDaemon 的 app 必须经过公证；因此这些手动安装资产不能注册持久 root Helper。build 7 保留每个 Governor 进程首次启用自动切换时请求一次管理员授权的桥接；关闭应用后授权失效，也不会出现在“登录项”。
+> The v0.2.3 packages built by `script/package_test_release.sh` are marked `UNNOTARIZED`. Verify the source and SHA-256 of each download before installing it manually. These builds use ad hoc signatures and lack both Developer ID signing and Apple notarization. Gatekeeper blocks the first launch. Apple requires notarization for apps with an `SMAppService` LaunchDaemon, so these builds cannot register a persistent root Helper. Build 7 requests administrator authorization the first time you enable automatic switching in each Governor process. Authorization expires when you quit, and no entry appears in Login Items.
 
-## 功能
+## Features
 
-- 在 Low Power、Automatic 与 High Power 之间自动选择可用模式。
-- 以最近 15 秒平均 CPU 使用率作为负载依据，不使用瞬时值。
-- 用户长时间无操作且负载不高时进入 Low Power；恢复操作后立即重新评估。
-- High Power 不可用时自动回退到 Automatic，不按机型名称猜测能力。
-- 可选择在进入 Low Power 前保存内建屏幕亮度，退出后按设定等待时间恢复。
-- 活跃和空闲状态使用独立检测间隔，默认单位均为秒；活跃时可选毫秒、秒或分钟，空闲时可选毫秒或秒。
-- 设置窗口可选择 `English` 或 `中文`。首次启动默认英文；检测到系统首选语言为中文时，首次默认中文。用户手动选择后会保存，不会因之后的系统语言变化而被覆盖。
-- 可在设置窗口一键恢复规则与选项的默认值，且不改变当前自动化开关状态。
-- 检测到用户在系统设置或其他软件中手动更改模式时，可按设置选择是否暂停自动控制。
-- 关闭自动化或正常退出时，在安全条件满足后恢复接管前模式。
-- 免费手动安装版在每个 Governor 进程首次启用自动切换时请求一次管理员授权；成功后本次运行中的自动切换无需重复输入密码，关闭 Governor 后失效。
-- 正式公证版首次启用时通过 `SMAppService` 登记内建 root Helper；管理员在“登录项”中批准一次后，锁屏解锁、退出重开应用和后续启用均不会再次索要管理员密码。
+- Automatically selects available modes between Low Power, Automatic, and High Power.
+- Uses the average CPU usage over the last 15 seconds as the load basis, without using instantaneous values.
+- Enters Low Power when the user has been inactive for a long time and the load is low; re-evaluates immediately after resuming operations.
+- Automatically falls back to Automatic when High Power is unavailable, without guessing capabilities based on model name.
+- You can choose to save the built-in screen brightness before entering Low Power, and it will resume after exiting after a set waiting period.
+- Active and idle states use separate detection intervals, with seconds as the default unit; for active states, you can select milliseconds, seconds, or minutes, while for idle states, you can select milliseconds or seconds.
+- In the settings window, you can choose `English` or `中文`. English is the default on first launch; if the system's preferred language is detected as Chinese, Chinese is the default on first launch. This setting is saved after manual selection and will not be overwritten by subsequent system language changes.
+- In the settings window, you can instantly restore the default values of rules and options without changing the current automation switch state.
+- When the system detects that the user manually changes the mode in system settings or other software, you can select in the settings whether to pause automatic control.
+- When automation is disabled or you exit normally, the mode before takeover is restored once the security conditions are met.
+- The free manual installation version requests administrator authorization once for each Governor process when automatic switching is enabled for the first time; after successful authorization, password input is not required for automatic switching during this run, and it becomes invalid after disabling the Governor.
+- The notarized release registers the built-in root Helper via `SMAppService` on first enablement; after the administrator approves it once in "Login Items," the screen lock/unlock, application restart upon exit, and subsequent enablements will no longer require administrator password input.
 
-## 首版规则
+## Default switching rules
 
-| 场景 | 结果 |
+| Scene | Result |
 |---|---|
-| CPU 大于 60% | High Power；当前环境不支持时使用 Automatic |
-| CPU 不高于 60%，达到设定空闲时间 | Low Power |
-| CPU 不高于 60%，用户仍在操作 | Automatic |
-| 用户手动修改系统模式 | 默认继续自动化；开启“手动切换后暂停自动化”时暂停并等待用户点击“恢复自动” |
-| 权限、读取或切换失败 | 停止继续写入并在菜单栏显示原因 |
+| CPU > 60% | High Power; use Automatic when the current environment does not support it |
+| CPU ≤ 60%, reach the set idle time | Low Power |
+| CPU ≤ 60%, user is still operating | Automatic |
+| User manually changes system mode | Default: continue automation; when "Pause automation after manual switch" is enabled, pause and wait for the user to click "Resume automation" |
+| Permission, read or switch failed | Stop further writing and display the reason in the menu bar |
 
-默认连续无操作时间为 5 分钟。活跃时默认每 5 秒检测，空闲时默认每 1 秒检测；检测间隔范围为 100 毫秒至 3600 秒。亮度恢复默认开启、等待时间默认 0 毫秒，可输入 0–1000 毫秒。
+The default continuous inactivity timeout is 5 minutes. When active, detection is performed by default every 5 seconds; when idle, detection is performed by default every 1 second; the detection interval range is 100 milliseconds to 3600 seconds. Brightness recovery is enabled by default, and the waiting time is 0 milliseconds by default; you can enter a value of 0–1000 milliseconds.
 
-## 系统要求
+## System Requirements
 
-- macOS 13 或更高版本
-- 支持系统 `pmset` 电源模式接口的 Mac（High Power 是否可用由系统实时检测）
-- Swift 6.2 或更高版本（从源码构建时）
-- 免费手动安装版启用自动切换时需要本机管理员账号；每次重新打开 Governor 后需再次授权
-- 要启用持久 root Helper，必须使用 Developer ID 签名并经 Apple 公证的 app；管理员只需在首次登记时于“登录项”批准一次
+- macOS 13 or later
+- Macs that support the `pmset` power mode interface (availability of High Power is detected in real time by the system)
+- Swift 6.2 or later (when built from source)
+- The free manual installation version requires a local administrator account to enable automatic switching; authorization is required again each time Governor is reopened
+- To enable persistent root Helper, an app must be signed with Developer ID and notarized by Apple; the administrator only needs to approve it once in "Sign-in Items" during initial registration
 
-## 从源码构建
+## Build from Source Code
 
-Governor 是 Swift Package Manager 管理的 SwiftUI 菜单栏应用。运行统一脚本会停止旧进程、构建、生成 `dist/Governor.app`、应用 ad-hoc 开发签名并启动；该本地应用包不适合上传或分发：
+Governor is a SwiftUI menu bar application managed by the Swift Package Manager. Running the unified script will stop the old process, build, generate `dist/Governor.app`, apply ad-hoc development signatures, and start it; this local application package is not suitable for uploading or distribution:
 
 ```bash
 ./script/build_and_run.sh
 ```
 
-只构建并验证本地开发应用包：
+Only build and validate local development application packages:
 
 ```bash
 ./script/build_and_run.sh --bundle-only
 ```
 
-构建后启动并确认进程与签名：
+Build, start, and verify process and signature:
 
 ```bash
 ./script/build_and_run.sh --verify
 ```
 
-调试与日志模式：
+Debug and Log Mode:
 
 ```bash
 ./script/build_and_run.sh --debug
@@ -76,36 +80,36 @@ Governor 是 Swift Package Manager 管理的 SwiftUI 菜单栏应用。运行统
 ./script/build_and_run.sh --telemetry
 ```
 
-为保证旧版本用户的偏好与应用容器能随升级保留，生成包的 bundle ID 继续使用 `com.ella.MacPower`；所有可见应用名、二进制名和发布资产名称均为 Governor。
+To ensure that users of older versions' preferences and application containers are retained upon upgrade, the bundle ID for the generated package continues to use `com.ella.MacPower`; all visible application names, binary names, and release asset names are Governor.
 
-从 MacPower 升级时，先退出旧应用并将 `/Applications/MacPower.app` 移到废纸篓，再安装 `Governor.app`；不要让两个应用同时保留或运行。Governor 会继续读取原有偏好。
+When upgrading from MacPower, first quit the old application and move `/Applications/MacPower.app` to the Trash, then install `Governor.app`; do not allow both applications to remain retained or run simultaneously. Governor will continue to read the existing preferences.
 
-## 测试
+## Test
 
 ```bash
 ./script/run_tests.sh
 ```
 
-测试覆盖决策边界、15 秒 CPU 窗口、手动修改后的可选暂停、失败停止、模式与亮度恢复、并发切换保护、语言持久化、`SMAppService` 首次登记状态机，以及 root Helper 的全部 `pmset` 许可表。系统依赖在测试中由 test doubles 替代；测试没有请求真实管理员授权、让本机睡眠、重启、关机、注销或断网，也没有注册或启动真实 root Helper。发行脚本会验证 daemon 的受签名 bundle 布局、DMG/ZIP 解压与挂载、签名和 SHA-256。
+Test coverage of decision boundaries, a 15-second CPU window, optional pauses after manual modification, failure termination, mode and brightness recovery, concurrent switching protection, language persistence, the `SMAppService` initial registration state machine, and all `pmset` permission tables for the root Helper. System dependencies are replaced by test doubles during testing; tests do not request real administrator authorization, put the local machine to sleep, restart, shut down, log out, or disconnect from the network, nor register or launch the real root Helper. The release script verifies the daemon's signed bundle layout, DMG/ZIP decompression and mounting, signatures, and SHA-256.
 
-## 免费手动安装包（UNNOTARIZED）
+## Free Manual Installation Package (UNNOTARIZED)
 
-没有 Apple Developer Program 会员资格时，可生成明确标记为 `UNNOTARIZED` 的拖动安装 DMG 和备用 ZIP：
+When there is no Apple Developer Program membership, a drag-and-install DMG and backup ZIP can be generated with a clearly marked `UNNOTARIZED`:
 
 ```bash
 ./script/package_test_release.sh
 ```
 
-脚本以 Release 配置构建并应用 ad-hoc 签名，确认 Gatekeeper 不会误把它当作受信任发行版；DMG 内含 `Governor.app`、指向 `/Applications` 的拖动安装快捷方式和安全提示。首次启用自动切换时，macOS 会请求管理员授权；授权只在当前 Governor 进程中保留，退出后必须再次授权。当前 Apple Silicon 机器上的示例输出为：
+The script builds in Release mode and applies ad hoc signatures, confirming that Gatekeeper will not mistakenly treat it as a trusted distribution; the DMG contains `Governor.app`, a drag-and-drop installation shortcut pointing to `/Applications`, and security instructions. When automatic switching is first enabled, macOS will request administrator authorization; the authorization is retained only within the current Governor process and must be re-authorized after exiting. Example output on a current Apple Silicon machine is:
 
 - `release/Governor-v0.2.3-UNNOTARIZED-macOS-arm64.dmg`
 - `release/Governor-v0.2.3-UNNOTARIZED-macOS-arm64.dmg.sha256`
 - `release/Governor-v0.2.3-UNNOTARIZED-macOS.zip`
 - `release/Governor-v0.2.3-UNNOTARIZED-macOS.zip.sha256`
 
-下载方应先核对 SHA-256，再打开 DMG，把 `Governor.app` 拖到 `Applications`。首次打开会被 macOS 阻止；只有确认下载来源和校验值可信时，才可在“系统设置 → 隐私与安全性”中选择“仍要打开”。这项手动放行只是在当前 Mac 上增加例外，不能替代 Developer ID 签名或 Apple 公证。
+First verify the SHA-256, then open DMG and drag `Governor.app` to `Applications`. The first opening will be blocked by macOS; only when you confirm that the download source and verification value are trustworthy can you select "Still Open" in "System Settings → Privacy & Security". This manual approval only adds an exception to the current Mac, and cannot replace Developer ID signature or Apple certification.
 
-把 DMG、ZIP 和对应的 `.sha256` 文件放在同一目录后运行：
+Place DMG, ZIP, and the corresponding `.sha256` file in the same directory and run:
 
 ```bash
 cd release
@@ -113,11 +117,11 @@ shasum -a 256 -c Governor-v0.2.3-UNNOTARIZED-macOS-arm64.dmg.sha256
 shasum -a 256 -c Governor-v0.2.3-UNNOTARIZED-macOS.zip.sha256
 ```
 
-SHA-256 只用于发现传输损坏或文件变化，不能证明发布者身份。`UNNOTARIZED` 手动安装包不得被描述为“已签名”“已公证”“Developer ID 可信”“受 Gatekeeper 信任”或“可登记特权 Helper”的正式发行版。该会话授权桥接依赖 Apple 已弃用的 API，未来 macOS 版本可能移除它；不要用终端移除 quarantine 属性或全局关闭 Gatekeeper，只在已核对来源与 SHA-256 后，通过系统设置为这一个 app 创建“仍要打开”例外。
+SHA-256 is only used to detect transmission corruption or file changes and cannot verify the identity of the publisher. The `UNNOTARIZED` manual installation package must not be described as a "signed," "notarized," "Developer ID trusted," "trusted by Gatekeeper," or "registered privilege Helper" official release. This session authorization bridge relies on Apple's deprecated API, which may be removed in future macOS versions; do not remove the quarantine attribute via Terminal or globally disable Gatekeeper—only after verifying the source and SHA-256, set the system to create an "still open" exception for this app.
 
-## 正式 Helper 发行的维护者签名与公证流程
+## Signing and notarizing a Helper release
 
-`script/package_release.sh` 是 v0.2.3 持久 Helper 的必需流程，而不是可选的美化步骤。只有 Developer ID 签名、Apple 公证、装订和 Gatekeeper 验证全部通过后，`SMAppService` 才能登记 root daemon；应用仍可免费分发，但维护者必须具备这些 Apple 凭据。它不是对 `UNNOTARIZED` GitHub 资产的信任声明。
+`script/package_release.sh` is a mandatory step for the v0.2.3 persistent Helper, not an optional cosmetic procedure. Only after all steps—Developer ID signature, Apple certification, binding, and Gatekeeper verification—are completed can `SMAppService` register the root daemon; the application can still be distributed for free, but the maintainer must possess these Apple credentials. It is not a statement of trust in the `UNNOTARIZED` GitHub asset.
 
 ```bash
 export GOVERNOR_SIGNING_IDENTITY='Developer ID Application: Your Name (TEAMID)'
@@ -126,33 +130,33 @@ export GOVERNOR_NOTARY_PROFILE='governor-notary'
 ./script/package_release.sh
 ```
 
-该可选流程会构建、核对 Team ID、提交公证、装订票据并运行 Gatekeeper 评估，随后生成：
+This optional process will build, verify the Team ID, submit notarization, bind documents, and run the Gatekeeper assessment, and subsequently generate:
 
 - `release/Governor-v0.2.3-macOS.zip`
 - `release/Governor-v0.2.3-macOS.zip.sha256`
 
-SHA-256 文件只用于传输完整性检查，不能证明发布者身份。详细的维护者流程见 [RELEASING.md](RELEASING.md)。
+The SHA-256 file is only used for transmission integrity checks and cannot prove the publisher's identity. For the detailed maintainer process, see [RELEASING.md](RELEASING.md).
 
-## 权限与安全边界
+## Permissions and Security Boundaries
 
-Governor 的 app 侧只做固定的只读 `pmset -g` 查询。免费手动安装版在用户明确启用自动切换后，使用会话级管理员授权桥接执行固定路径 `/usr/bin/pmset` 的枚举许可表；它不接受 shell、可执行路径、环境、任意命令或参数，且进程结束时销毁授权。该兼容路径使用 Apple 已弃用的 API，只能作为明确标记的手动安装方案。
+The Governor app-side only performs fixed read-only `pmset -g` queries. The free manual installation version, after the user explicitly enables automatic switching, uses session-level administrator authorization bridging to execute the enumeration permission table for the fixed path `/usr/bin/pmset`; it does not accept shells, executable paths, environments, arbitrary commands, or parameters, and terminates the authorization upon process exit. This compatible path uses Apple's deprecated API and can only be used as a clearly marked manual installation solution.
 
-Developer ID 签名且已公证的正式版则只能经过 `SMAppService` 注册的 root Helper 写入。Helper 仅暴露一个 XPC 方法，输入为电源来源、模式和控制样式的三个整数枚举；它自行生成固定许可表、清空子进程环境、没有 shell、路径、环境、命令或任意参数入口；请求和回复均使用 `NSSecureCoding` 白名单。
+In the Developer ID–signed and notarized release, only the following component can change power settings: a root Helper registered through `SMAppService`. The Helper exposes only one XPC method, whose input is three integer enums representing power source, mode, and control style; it generates its own fixed license table, clears the sub-process environment, has no shell, paths, environment, commands, or any parameter entry; requests and responses use the `NSSecureCoding` allowlist.
 
-启用亮度恢复时，该功能仅作用于系统内建屏幕，并在本机进程内动态解析 macOS 的 `DisplayServices` 亮度接口；它不需要管理员权限。该接口不可用或显示器不支持时会安全跳过，不影响电源模式切换。
+When brightness restoration is enabled, this feature applies only to the built-in display within the system and dynamically parses macOS's `DisplayServices` brightness interface within the local process; it does not require administrator privileges. When the interface is unavailable or the display does not support it, it safely skips the operation, without affecting power mode switching.
 
-正式版 app 与 Helper 在 XPC 双向使用代码签名要求：daemon 只接受指定 app identifier 与 Team ID 的连接，app 只连接指定 Helper identifier 与 Team ID 的 Mach service。首次明确启用时若 daemon 未登记，app 只调用一次 `SMAppService.register()`；需要批准时停止自动化并提供“打开登录项设置”，绝不会在计时器、失败重试、锁屏解锁或应用重开时再次请求管理员密码。
+For the official app and Helper, bidirectional use of XPC requires code signing: the daemon accepts connections only to the specified app identifier and Team ID, and the app connects only to the Mach service of the specified Helper identifier and Team ID. When explicitly enabled for the first time and if the daemon is not registered, the app calls `SMAppService.register()` only once; when approval is required, automation is stopped and "Open login settings" is provided—the administrator password will never be requested again during timer, failure retry, screen lock/unlock, or app restart.
 
-## 已知限制
+## Known Limitations
 
-- 仅支持 macOS 13 及以上版本。
-- 从源码构建的 `dist/Governor.app`、免费手动安装 DMG 和 ZIP 都是 ad-hoc 包，未经 Apple 公证，需要用户手动允许首次打开；它们不能登记 `SMAppService` root Helper，但可以在每个进程首次启用自动切换时请求管理员授权。
-- High Power 只在系统实际报告支持时可选。
-- 亮度恢复目前只覆盖内建屏幕；外接显示器的 DDC/CI 亮度不在首版范围内。
-- 首版没有电池百分比规则、按应用规则、定时计划、通知、学习功能或高级诊断界面。
-- 菜单栏应用使用 `.accessory` 激活策略，不显示 Dock 图标或主窗口。
+- Only supports macOS 13 and later versions.
+- `dist/Governor.app` built from source code, and free manual installation of DMG and ZIP files are ad-hoc packages that are not Apple-verified and require the user's manual permission for the first open; they cannot register the `SMAppService` root Helper, but can request administrator authorization when automatic switching is enabled for the first time in each process.
+- High Power is optional only when the system actually reports support.
+- Brightness recovery currently only covers built-in screens; DDC/CI brightness for external displays is not covered in the initial release.
+- The initial release lacks battery percentage rules, app-by-app rules, scheduled plans, notifications, learning features, or an advanced diagnostic interface.
+- Menu bar applications use the `.accessory` activation policy, do not display Dock icons or the main window.
 
-## 项目结构
+## Project Structure
 
 ```text
 Sources/Governor/       菜单栏应用、系统服务与界面
@@ -166,12 +170,12 @@ VERSION                 版本、构建号和发布标签
 RELEASING.md            手动安装包与可选公证流程
 ```
 
-## 版本
+## Version
 
-- 当前版本：`0.2.3`（build `7`）
-- 发布标签：`v0.2.3`
-- 版本名称：**Settings hover help fix**
+- Current version: `0.2.3` (build `7`)
+- Release tag: `v0.2.3`
+- Version name: **Settings hover help fix**
 
-## 开源许可
+## Open Source License
 
-本项目按 [MIT License](LICENSE) 开源。
+This project is open source under the [MIT License](LICENSE).
